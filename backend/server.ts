@@ -22,8 +22,8 @@ export async function startServer(options: ServerOptions = {}): Promise<ServerSt
   const settings = new SettingsService(db, config.dataDir);
   const storage = new StorageService(settings);
   const reports = new ReportService(db, storage, config.dataDir);
-  const crawler = new Crawler(db, settings, storage, events, loggers);
   const downloads = new DownloadManager(db, settings, storage, events, loggers);
+  const crawler = new Crawler(db, settings, storage, events, loggers, downloads);
 
   const app = createApp({
     config,

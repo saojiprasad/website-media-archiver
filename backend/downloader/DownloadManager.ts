@@ -34,6 +34,20 @@ export class DownloadManager {
   }
 
   enqueue(mediaIds: number[]): MediaRow[] {
+    return this.enqueueInternal(mediaIds, true);
+  }
+
+  enqueueAllVideos(): { queuedCount: number } {
+    const ids = this.db.listDownloadableMediaIdsByType("video");
+    const queued = this.enqueueInternal(ids, false);
+    if (queued.length > 0) {
+      this.events.publish("download", { queuedCount: queued.length, type: "video" });
+      this.events.publish("dashboard", {});
+    }
+    return { queuedCount: queued.length };
+  }
+
+  private enqueueInternal(mediaIds: number[], publishItems: boolean): MediaRow[] {
     const uniqueIds = Array.from(new Set(mediaIds.map(Number).filter((id) => Number.isInteger(id) && id > 0)));
     const rows = this.db.getMediaByIds(uniqueIds);
     const queued: number[] = [];
@@ -49,8 +63,10 @@ export class DownloadManager {
     }
 
     const updated = this.db.updateMediaStatusForIds(queued, "queued");
-    for (const item of updated) {
-      this.events.publish("download", item);
+    if (publishItems) {
+      for (const item of updated) {
+        this.events.publish("download", item);
+      }
     }
 
     void this.processQueue();

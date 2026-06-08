@@ -339,8 +339,23 @@ export class ArchiveDatabase {
     if (ids.length === 0) {
       return [];
     }
-    const placeholders = ids.map(() => "?").join(",");
-    return this.db.prepare(`SELECT * FROM media WHERE id IN (${placeholders})`).all(...ids) as MediaRow[];
+    const rows: MediaRow[] = [];
+    for (const chunk of chunkIds(ids)) {
+      const placeholders = chunk.map(() => "?").join(",");
+      rows.push(...(this.db.prepare(`SELECT * FROM media WHERE id IN (${placeholders})`).all(...chunk) as MediaRow[]));
+    }
+    return rows;
+  }
+
+  listDownloadableMediaIdsByType(type: MediaType): number[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id FROM media
+         WHERE type = ? AND status IN ('discovered', 'failed', 'paused')
+         ORDER BY id ASC`
+      )
+      .all(type) as { id: number }[];
+    return rows.map((row) => row.id);
   }
 
   findCompletedByUrl(mediaUrl: string, excludeId?: number): MediaRow | null {
@@ -450,10 +465,12 @@ export class ArchiveDatabase {
     if (ids.length === 0) {
       return [];
     }
-    const placeholders = ids.map(() => "?").join(",");
-    this.db
-      .prepare(`UPDATE media SET status = ?, updated_at = ?, error_message = NULL WHERE id IN (${placeholders})`)
-      .run(status, nowIso(), ...ids);
+    for (const chunk of chunkIds(ids)) {
+      const placeholders = chunk.map(() => "?").join(",");
+      this.db
+        .prepare(`UPDATE media SET status = ?, updated_at = ?, error_message = NULL WHERE id IN (${placeholders})`)
+        .run(status, nowIso(), ...chunk);
+    }
     return this.getMediaByIds(ids);
   }
 
@@ -472,4 +489,12 @@ export class ArchiveDatabase {
     }
     return this.updateJob(id, fields);
   }
+}
+
+function chunkIds(ids: number[], size = 900): number[][] {
+  const chunks: number[][] = [];
+  for (let index = 0; index < ids.length; index += size) {
+    chunks.push(ids.slice(index, index + size));
+  }
+  return chunks;
 }

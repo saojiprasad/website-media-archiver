@@ -40,6 +40,10 @@ export function createMediaRoutes(context: AppContext): Router {
     res.json({ queued });
   });
 
+  router.post("/media/download-all-videos", (_req, res) => {
+    res.json(context.downloads.enqueueAllVideos());
+  });
+
   router.post(
     "/media/:id/show",
     asyncHandler(async (req, res) => {

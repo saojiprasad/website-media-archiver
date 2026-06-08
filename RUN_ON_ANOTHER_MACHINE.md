@@ -94,4 +94,5 @@ npm run build:frontend
 - Use the app only for websites you own or are authorized to archive.
 - Large crawls can create significant disk usage.
 - If a site blocks automated browsers, the job records the HTTP or network error and continues with the remaining queue where possible.
-- For sites where videos appear only after a player starts, select the `Videos` media type. The crawler records `.mp4` and other media requests seen by Puppeteer during light player interaction, then the files can be downloaded from the Media screen.
+- For sites where videos appear only after a player starts, select the `Videos` media type. The crawler records `.mp4` and other media requests seen by Puppeteer during light player interaction, then automatically queues every newly discovered video for download.
+- If videos were already discovered before this change, open Media and use `All Videos` to queue all discovered, failed, or paused videos at once.

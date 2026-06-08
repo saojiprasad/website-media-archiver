@@ -64,6 +64,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ ids })
     }),
+  downloadAllVideos: () => request<{ queuedCount: number }>("/media/download-all-videos", { method: "POST" }),
   downloads: () => request<MediaRow[]>("/downloads"),
   pauseDownload: (id: number) => request<MediaRow>(`/downloads/${id}/pause`, { method: "POST" }),
   resumeDownload: (id: number) => request<{ queued: MediaRow[] }>(`/downloads/${id}/resume`, { method: "POST" }),

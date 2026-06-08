@@ -1,5 +1,6 @@
 import puppeteer, { Browser, HTTPResponse, Page } from "puppeteer";
 import { ArchiveDatabase } from "../database/ArchiveDatabase";
+import { DownloadManager } from "../downloader/DownloadManager";
 import { EventBus } from "../services/EventBus";
 import { SettingsService } from "../services/SettingsService";
 import { StorageService } from "../services/StorageService";
@@ -24,7 +25,8 @@ export class Crawler {
     private readonly settings: SettingsService,
     private readonly storage: StorageService,
     private readonly events: EventBus,
-    private readonly loggers: LoggerSet
+    private readonly loggers: LoggerSet,
+    private readonly downloads: DownloadManager
   ) {}
 
   start(input: StartJobInput): JobRow {
@@ -227,6 +229,9 @@ export class Crawler {
           });
           if (inserted) {
             this.events.publish("media", inserted);
+            if (inserted.type === "video") {
+              this.downloads.enqueue([inserted.id]);
+            }
           }
         }
 

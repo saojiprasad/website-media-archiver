@@ -55,6 +55,13 @@ export function MediaInventory({ refreshKey, onChanged }: { refreshKey: number; 
     onChanged();
   }
 
+  async function downloadAllVideos() {
+    const result = await api.downloadAllVideos();
+    setMessage(`${result.queuedCount} video${result.queuedCount === 1 ? "" : "s"} queued`);
+    setSelected(new Set());
+    onChanged();
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -98,6 +105,9 @@ export function MediaInventory({ refreshKey, onChanged }: { refreshKey: number; 
           className="mb-0 px-2"
         />
         <IconButton icon={RefreshCw} label="Refresh media" variant="secondary" onClick={() => load()} className="px-2" />
+        <IconButton icon={Download} label="Download all videos" variant="secondary" onClick={downloadAllVideos}>
+          All Videos
+        </IconButton>
         <IconButton icon={Download} label="Download selected" variant="primary" onClick={() => download(Array.from(selected))}>
           Selected
         </IconButton>
