@@ -43,15 +43,28 @@ export class PageAnalyzer {
     };
 
     $("img[src]").each((_, element) => addCandidate($(element).attr("src"), "image"));
+    $("img[data-src], img[data-original], img[data-lazy-src]").each((_, element) => {
+      addCandidate($(element).attr("data-src") || $(element).attr("data-original") || $(element).attr("data-lazy-src"), "image");
+    });
     $("img[srcset], source[srcset]").each((_, element) => addCandidate($(element).attr("srcset")));
     $("picture source[src]").each((_, element) => addCandidate($(element).attr("src"), "image"));
 
     $("video[src]").each((_, element) => addCandidate($(element).attr("src"), "video"));
     $("video source[src]").each((_, element) => addCandidate($(element).attr("src"), "video"));
+    $("video[data-src], source[data-src], [data-video], [data-video-url], [data-mp4]").each((_, element) => {
+      addCandidate(
+        $(element).attr("data-src") ||
+          $(element).attr("data-video") ||
+          $(element).attr("data-video-url") ||
+          $(element).attr("data-mp4"),
+        "video"
+      );
+    });
     $("track[src]").each((_, element) => addCandidate($(element).attr("src"), "document"));
 
     $("audio[src]").each((_, element) => addCandidate($(element).attr("src"), "audio"));
     $("audio source[src]").each((_, element) => addCandidate($(element).attr("src"), "audio"));
+    $("audio[data-src], audio source[data-src]").each((_, element) => addCandidate($(element).attr("data-src"), "audio"));
 
     $("a[href], iframe[src], embed[src], object[data], link[href]").each((_, element) => {
       addCandidate($(element).attr("href") || $(element).attr("src") || $(element).attr("data"));
@@ -79,6 +92,25 @@ export class PageAnalyzer {
       const normalized = normalizeUrl($(element).attr("href") || "", pageUrl);
       if (normalized) {
         links.add(normalized);
+      }
+    });
+    $("[data-href], [data-url], [data-link]").each((_, element) => {
+      const normalized = normalizeUrl(
+        $(element).attr("data-href") || $(element).attr("data-url") || $(element).attr("data-link") || "",
+        pageUrl
+      );
+      if (normalized) {
+        links.add(normalized);
+      }
+    });
+    $("[onclick]").each((_, element) => {
+      const onclick = $(element).attr("onclick") || "";
+      const matches = onclick.match(/['"]([^'"]+)['"]/g) || [];
+      for (const match of matches) {
+        const normalized = normalizeUrl(match.slice(1, -1), pageUrl);
+        if (normalized) {
+          links.add(normalized);
+        }
       }
     });
     return Array.from(links);
